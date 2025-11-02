@@ -1,0 +1,39 @@
+# version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: telegram_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: teleuser
+      POSTGRES_PASSWORD: telepass
+      POSTGRES_DB: telegram_db
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    container_name: telegram_app
+    restart: always
+    volumes:
+      - ./scripts:/app/scripts
+      - ./data:/app/data
+    environment:
+      - DATABASE_URL=postgresql://teleuser:telepass@postgres:5432/telegram_db
+    depends_on:
+      - postgres
+    tty: true
+
+  streamlit:
+    build: ./dashboard
+    container_name: telegram_streamlit
+    restart: always
+    ports:
+      - "8501:8501"
+    depends_on:
+      - app
+      - postgres
+

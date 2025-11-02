@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LogWatch - Threat Intelligence Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f0f2f5; }
+        .container { max-width: 800px; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #1877f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LogWatch Threat Intelligence Report</h1>
+        <p style="text-align: center;">Real-time insights from underground data leaks.</p>
+        <hr>
+        <h2>Top 10 Most Targeted Services</h2>
+
+        <canvas id="topDomainsChart"></canvas>
+    </div>
+
+    <script>
+        // 3. This JavaScript block creates the chart
+        const ctx = document.getElementById('topDomainsChart');
+
+        // Get the data from our Django view
+        // The |safe filter is needed to render the JSON data correctly
+        const labels = {{ chart_labels|safe }};
+        const dataValues = {{ chart_data|safe }};
+
+        new Chart(ctx, {
+            type: 'bar', // Type of chart
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '# of Leaked Credentials',
+                    data: dataValues,
+                    backgroundColor: 'rgba(24, 119, 242, 0.6)',
+                    borderColor: 'rgba(24, 119, 242, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                indexAxis: 'y', // Makes the bar chart horizontal - better for long labels!
+                responsive: true
+            }
+        });
+    </script>
+</body>
+</html>

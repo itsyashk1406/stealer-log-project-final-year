@@ -1,0 +1,121 @@
+
+{% load static %} <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GotIntel? - Threat Intelligence</title>
+    <link rel="stylesheet" href="{% static 'dashboard/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>GotIntel?</h1>
+        <p class="subtitle white">Do we have your intel?</p>
+        <p class="subtitle">An Underground Data Breach Monitoring Tool</p>
+
+        <div class="kpi-container">
+            <div class="kpi-box">
+                <div class="number">{{ total_victims }}</div>
+                <div class="label">Total Devices Compromised</div>
+            </div>
+            <div class="kpi-box">
+                <div class="number">{{ total_credentials }}</div>
+                <div class="label">Total Credentials Leaked</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>What are Stealer Logs?</h3>
+            <p>Stealer logs are files collected by malware that infect a user's computer. They silently capture sensitive data saved in web browsers, including usernames, passwords, cookies, and autofill information. This data is then sold or shared in underground communities, posing a severe risk for identity theft and account takeovers.</p>
+        </div>
+
+        <div class="search-box">
+            <h3>See If Someone Got Your Intel </h3>
+            <form action="" method="GET">
+                <input type="text" name="query" placeholder="Enter an email, username, or domain..." value="{{ query }}">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        {% if query %}
+            <div class="results-box">
+                {% if breach_events %}
+                    <h2>Report for: "{{ query }}"</h2>
+                    {% for event in breach_events %}
+                        <h3>💻 Breach Event from Device: {{ event.victim.computer_name }}</h3>
+                        <br>
+                        <br>
+                       {% if event.session_cookies %}
+                            <div class="alert-critical">
+                                <strong>🚨 Critical Risk: Active Login Sessions Found!</strong><br>
+                                <p style="margin: 10px 0 5px;">Attackers can use these to access your accounts WITHOUT your password. You must log out of these services on all devices immediately.</p>
+
+                                <table class="results-table" id="cookieTable-{{ forloop.counter }}">
+                                    <thead>
+                                        <tr>
+                                            <th>Domain</th>
+                                            <th>Cookie Name (Potential Session Token)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for cookie in event.session_cookies %}
+                                            <tr class="{% if forloop.counter > 10 %}hidden-row{% endif %}">
+                                                <td>{{ cookie.domain_name }}</td>
+                                                <td><code>{{ cookie.cookie_name }}</code></td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+
+                                {% if event.session_cookies|length > 10 %}
+                                    <button class="view-more-btn" onclick="toggleRows('cookieTable-{{ forloop.counter }}', this)">View Full Results</button>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <table class="results-table" id="resultsTable-{{ forloop.counter }}">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Password (Masked)</th>
+                                    <th>Domain</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cred in event.credentials %}
+                                    <tr class="{% if forloop.counter > 10 %}hidden-row{% endif %}">
+                                        <td>{{ cred.username }}</td>
+                                        <td>{{ cred.password }}</td>
+                                        <td>{{ cred.domain }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        
+                        {% if event.credentials|length > 10 %}
+                            <button class="view-more-btn" onclick="toggleRows('resultsTable-{{ forloop.counter }}')">View Full Results</button>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <h3 style="text-align: center;">No breach events found matching your search ! You are Safe for now ,Enjoy !</h3>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+    function toggleRows(tableId) {
+        const table = document.getElementById(tableId);
+        const hiddenRows = table.getElementsByClassName('hidden-row');
+        const button = event.target;
+
+        
+        Array.from(hiddenRows).forEach(row => {
+            row.style.display = 'table-row';
+        });
+
+        button.style.display = 'none';
+    }
+    </script>
+</body>
+</html>

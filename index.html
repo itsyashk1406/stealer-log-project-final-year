@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Web Surveillance Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #2c2c2c;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff007a;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(255, 0, 122, 0.5);
+        }
+
+        p {
+            color: #b0b0b0;
+        }
+
+        .search-form {
+            margin-bottom: 40px;
+        }
+
+        .search-input {
+            width: 60%;
+            padding: 10px;
+            font-size: 16px;
+            background-color: #3a3a3a;
+            color: #e0e0e0;
+            border: 1px solid #00ff88;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 8px #00ff88;
+        }
+
+        .search-select {
+            padding: 10px;
+            font-size: 16px;
+            background-color: #3a3a3a;
+            color: #e0e0e0;
+            border: 1px solid #00ff88;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+
+        .search-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #00ff88;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        .search-button:hover {
+            background-color: #00cc70;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .good-news {
+            color: #00ff88;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+
+        .bad-news {
+            color: #ff007a;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 0, 122, 0.5);
+        }
+
+        .breach-history {
+            margin-top: 20px;
+        }
+
+        .breach-list, .paste-list {
+            margin-top: 20px;
+        }
+
+        .breach-item, .paste-item {
+            background-color: #3a3a3a;
+            padding: 15px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .breach-title {
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .breach-description {
+            color: #b0b0b0;
+        }
+
+        .visualization-section {
+            margin-top: 40px;
+        }
+
+        .sources-section {
+            margin-top: 40px;
+        }
+
+        .sources-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sources-table th, .sources-table td {
+            border: 1px solid #555;
+            padding: 8px;
+            text-align: left;
+            color: #e0e0e0;
+        }
+
+        .sources-table th {
+            background-color: #333;
+        }
+
+        .stats {
+            margin-top: 40px;
+            font-size: 14px;
+            color: #b0b0b0;
+            text-align: center;
+        }
+
+        .error-message {
+            color: #ff007a;
+            font-size: 18px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Dark Web Surveillance: Check if your data has been exposed</h1>
+        <p>Check if your email, username, or domain is in a data breach from dark web or surface web sources.</p>
+        <form class="search-form" id="searchForm">
+            <select class="search-select" id="searchType">
+                <option value="email">Email</option>
+                <option value="username">Username</option>
+                <option value="domain">Domain</option>
+            </select>
+            <input type="text" class="search-input" id="searchInput" placeholder="Enter your query" required>
+            <button type="submit" class="search-button">Check Now</button>
+        </form>
+
+        <div class="result-section" id="resultSection">
+            <div id="resultMessage"></div>
+            <div class="breach-history">
+                <h2>Data Breach History</h2>
+                <div id="breachTimeline"></div> <!-- Placeholder for timeline -->
+                <h3>Data Breaches</h3>
+                <div class="breach-list" id="breachList"></div>
+            </div>
+            <!-- <div class="paste-records">
+                <h3>Paste Records</h3>
+                <p>Instances where your data was found in text sharing sites or public data dumps</p>
+                <table class="paste-table">
+                    <thead>
+                        <tr>
+                            <th>Paste Title</th>
+                            <th>Date</th>
+                            <th>Emails</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pasteList"></tbody>
+                </table>
+            </div> -->
+            <div class="visualization-section">
+                <h3>Visualizations</h3>
+                <canvas id="leaksChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data parsed from the leak file
+        const breaches=[{"url":"https:\/\/authentication.dstv.com\/registration\/signin","username":"TARBONGSSITHOLE7@GMAIL.COM","password":"@Sithole6587"},{"url":"https:\/\/forum.gsmhosting.com\/vbb\/register.php","username":"justicekingpro","password":"KKgdvrklv.5283"},{"url":"https:\/\/user.mobileseaservice.net\/login","username":"justicembendzane@yandex.com","password":"KKgdvrklv.5283dbttiwsi"},{"url":"https:\/\/admissions.alxafrica.com\/users\/sign_up","username":"justicembendzane@yandex.com","password":"KKgdvrklv.5283"},{"url":"https:\/\/login.aol.com\/account\/create","username":"mbendzane","password":"KKgdvrklv.5283"},{"url":"https:\/\/www.xnxx.com\/video-rj52r29\/morning_hardsex","username":"mbendzanejustice@gmail.com","password":"Kgdvrklv.52833"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"leratophamotse72@gmail.com","password":"Sphamandla"},{"url":"https:\/\/www.facebook.com\/","username":"nhlanhla bushula","password":"0623062416"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"nsolly54@gmail.com","password":"N'wati muller1"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"leratophamotse72@gmail.com","password":"Lera@$45"},{"url":"https:\/\/login.live.com\/login.srf","username":"justicembendzane@hotmail.com","password":"KKgdvrklv.52833"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/signin","username":"leratophamotse72@gmail.com","password":"Lera@$45"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"mamotikwemolefe@gmail.com","password":"2004.mM@0205"},{"url":"https:\/\/passport.yandex.com\/auth\/welcome","username":"justicembendzane@yandex.com","password":"Kgdvrklv.5283"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"thomonjabulo7@gmail.com","password":"PASS@2024"},{"url":"http:\/\/192.168.0.1\/index.html","username":"ZTE_ABB04E","password":"7R55255222"},{"url":"http:\/\/192.168.0.1\/index.html","username":"ZTE_2016D0","password":"WH5E4CY3"},{"url":"https:\/\/kick.com\/","username":"KINGPRO1","password":"Kgdvrklv.52833"},{"url":"https:\/\/www.saroms.co.za\/my-account\/","username":"justiceprosoil68@gmail.com","password":"Kgdvrklv.52833"},{"url":"https:\/\/www.sammobile.com\/login\/","username":"justicekingpro","password":"Kgdvrklv.52833"},{"url":"https:\/\/app.filen.io\/","username":"justiceprosoil68@gmail.com","password":"Q4F3sz2XxEGGge5"},{"url":"https:\/\/app.filen.io\/","username":"mbendzanejustice@gmail.com","password":"Kgdvrklv.52833"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"khazirihlampfu@gmail.com","password":"PASS@2024"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"januarykwamba@gmail.com","password":"Thabelang28"},{"url":"https:\/\/www.haafedk2.com\/pu\/index.php","username":"justice111","password":"QKQGDVRKLV@52833\/"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"mbendzanesonia@gmail.com","password":"KKgdvrklv.5283"},{"url":"https:\/\/mega.nz\/login","username":"justicembendzane@hotmail.com","password":"QKgdvrklv@5283\/"},{"url":"https:\/\/sabc-plus.com\/auth\/login","username":"710806246","password":"Kgdvrklv.52833"},{"url":"https:\/\/www.webafrica.co.za\/clientarea.php","username":"justicembendzane@proton.me","password":"Rori@2020"},{"url":"https:\/\/www.tiktok.com\/en\/","username":"cuamba297","password":"1984Jenito."},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"mbendzanejustice@gmail.com","password":"QQgdvrklv.5282dbttiwsi"},{"url":"https:\/\/www.instagram.com\/","username":"0614858490","password":"Mohlala191"},{"url":"https:\/\/www.instagram.com\/accounts\/emailsignup\/","username":"tebza111","password":"Mohlala191"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"081 427 5648","password":"PASS@2025"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"gifthlungwani12@gmail.com","password":"DBtt@2025\/!Kgd"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"AYANDAP324@GMAIL.COM","password":"PASS@2025"},{"url":"https:\/\/www.frpkingserver.com\/register","username":"justicembendzane@proton.me","password":"Kgdvrklv.52833"},{"url":"https:\/\/signin.rockstargames.com\/signin\/user-form","username":"Mmnqithi5173@gmail.com","password":"geqjug-rasnuJ-tahma2"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"ntumbeprecious@gmail.com","password":"QKgdvrklv@52833\/"},{"url":"https:\/\/www.webafrica.co.za\/clientarea.php","username":"justiceprosoil68@gmail.com","password":"Kgdvrklv.5283"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"muchangalizi5@gmail.com","password":"KKgdvrklv@5283dbttiwsi"},{"url":"https:\/\/www.webafrica.co.za\/clientarea.php","username":"prosoil@outlook.com","password":"Kgdvrklv.5283"},{"url":"https:\/\/www.martview.com\/me\/signup","username":"justicembendzane@proton.me","password":"Kgdvrklv.5283"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"jabulaunice@icloud.com","password":"QQgdvrklv.5283dbttiwsi"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"victormathe41@gmail.com","password":"1996@Nobuhle"},{"url":"https:\/\/account.apple.com\/account\/manage\/section\/security","username":"victormathe41@gmail.com","password":"1996@Nobuhle"},{"url":"https:\/\/account.proton.me\/mail","username":"justicembendzane@proton.me","password":"Kgdvrklv.5283dbttiwsi"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"muchangalizi5@gmail.com","password":"KKgdvrklv.5283\/"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"januarycuamba@icloud.com","password":"Januario3"},{"url":"https:\/\/www.facebook.com\/","username":"justiceprosoil68@gmail.com","password":"QQgdvrklv.5283\/"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"justicembendzane@hotmail.com","password":"@Dbttiwsi\/52833"},{"url":"https:\/\/appleid.apple.com\/account\/manage","username":"justicembendzane@hotmail.com","password":"@Dbttiwsi\/52833"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"justicembendzane@proton.me","password":"QKgdvrklv@52833\/"},{"url":"https:\/\/appleid.apple.com\/auth\/authorize","username":"justicembendzane@proton.me","password":"QKgdvrklv@52833\/"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"ntumbeprecious@gmail.com","password":"QKgdvrklv@52833\/"},{"url":"https:\/\/iforgot.apple.com\/","username":"ntumbeprecious@gmail.com","password":"QKgdvrklv@52833\/"},{"url":"https:\/\/iforgot.apple.com\/","username":"justicembendzane@yandex.com","password":"KKgdvrklv.52833"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"justicembendzane@yandex.com","password":"KKgdvrklv.52833"},{"url":"https:\/\/iforgot.apple.com\/","username":"khumalotebogo22@gmail.com","password":"KKgdvrklv@2025"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"khumalotebogo22@gmail.com","password":"KKgdvrklv@2025"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"fernandomubetheni@gmail.com","password":"QQ@PASS\/2025"},{"url":"https:\/\/iforgot.apple.com\/","username":"fernandomubetheni@gmail.com","password":"QQ@PASS\/2025"},{"url":"http:\/\/192.168.18.1\/","username":"Epuser","password":"userEp"},{"url":"https:\/\/www.showmax.com\/za\/signin","username":"Mmnqithi5173@gmail.com","password":"GENERAL@66"},{"url":"https:\/\/iforgot.apple.com\/","username":"mbendzanesonia@gmail.com","password":"DBttiwsi@52833\/."},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"mbendzanesonia@gmail.com","password":"DBttiwsi@52833\/."},{"url":"https:\/\/www.gsmafrica.shop\/","username":"justicembendzane@yandex.com","password":"Kgdvrklv.5283"},{"url":"https:\/\/www.netflix.com\/login","username":"Mmnqithi5173@gmail.com","password":"JENSEN@66"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"justiceprosoil68@gmail.com","password":"QQgdvrklv.5283dbttiwsi"},{"url":"https:\/\/www-direct.webafrica.co.za\/clientarea.php","username":"justicembendzane@yandex.com","password":"Kgdvrklv.5283dbttiwsi"},{"url":"https:\/\/www.webafrica.co.za\/clientarea.php","username":"justicembendzane@yandex.com","password":"Kgdvrklv.5283dbttiwsi"},{"url":"https:\/\/account.live.com\/recover","username":"Justicembendzane@hotmail.com","password":"QQgdvrklv@52833"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"bayandamlipha1218@gmail.com","password":"Thandokazi@12"},{"url":"https:\/\/unlocktool.net\/register\/","username":"justicekingpro","password":"KKgdvrklv.5283dbttiwsi"},{"url":"https:\/\/www.netflix.com\/za\/login","username":"egiehlungwani@gmail.com","password":"Mafemani*1"},{"url":"https:\/\/www.gsmafrica.shop\/","username":"justiceprosoil68@gmail.com","password":"jX5qASCTANJNsJe."},{"url":"https:\/\/gsmafrica.com\/register","username":"kingpro","password":"Kgdvrklv.5283@"},{"url":"https:\/\/www.betway.co.za\/sport\/","username":"0683859911","password":"20010520"},{"url":"https:\/\/reg.betway.co.za\/Sports","username":"0683859911","password":"20010520"},{"url":"https:\/\/uifonline.labour.gov.za\/uifOnline\/loginJsp","username":"9501175885084","password":"Zolisa7@a"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"lmandlati97@gmail.com","password":"Unathi@21"},{"url":"https:\/\/haafedk2.com\/index.php","username":"justice111","password":"QKQGDVRKLV@52833\/"},{"url":"https:\/\/haafedk2.com\/","username":"kingpro1","password":"QKQGDVRKLV@52833\/"},{"url":"https:\/\/www.camel1.live\/game\/video\/vjxm8ghld975r6o","username":"justiceprosoil68@gmail.com","password":"Kgdvrklv5283"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"gifthlungwani12@gmail.com","password":"PASS@2025"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"nhlanhlakhosa471@gmail.com","password":"NhlanhlaKhosa@27"},{"url":"https:\/\/firmwaredrive.com\/index.php","username":"justicekingpro","password":"Kgdvrklv.5283"},{"url":"https:\/\/www.fairprice.co.za\/","username":"justiceprosoil68@gmail.com","password":"ecsnbUwxCf7AGYh"},{"url":"https:\/\/haafedk2.com\/pu\/auth-register.php","username":"justicekingpro","password":"Kgdvrklv.5283"},{"url":"https:\/\/ufiling.labour.gov.za\/uif\/login","username":"9501175885084","password":"Zolisa7@a"},{"url":"https:\/\/accounts.google.com\/v3\/signin\/challenge\/pwd","username":"nxumalobuhle503@gmail.com","password":"PASS@2025"},{"url":"https:\/\/authentication.dstv.stream\/registration\/signin","username":"seabi81@gmail.com","password":"Sea@970#pat"},{"url":"https:\/\/authentication.dstv.stream\/registration\/signin","username":"0786445246","password":"Sea@970#pat"},{"url":"https:\/\/www.showmax.com\/za\/signin","username":"seabi81@gmail.com","password":"Sea@970#pat"},{"url":"https:\/\/authentication.dstv.com\/registration\/signin","username":"seabi81@gmail.com","password":"Sea@970#pat"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"novelarodriguesfrance@gmail.com","password":"KKgdvrklv.5283"},{"url":"https:\/\/iunlocker.com\/auth\/register\/","username":"justiceprosoil68@gmail.com","password":"MkCGLPPW7E5xpRu"},{"url":"https:\/\/idmsa.apple.com\/appleauth\/auth\/authorize\/signin","username":"mvuthala@gmail.com","password":"Password@2025"}]
+
+        // Mock chart data
+        const mockChartData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+            datasets: [{
+                label: 'Number of Leaks per Month',
+                data: [5, 10, 8, 15, 12, 20, 18, 22, 25],
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        };
+
+        // Mock pastes (empty for this demo, as no paste data in the file)
+        // const mockPastes = [];
+
+        document.getElementById('searchForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const searchType = document.getElementById('searchType').value;
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const resultMessage = document.getElementById('resultMessage');
+            const breachList = document.getElementById('breachList');
+            // const pasteList = document.getElementById('pasteList');
+            // const sourcesList = document.getElementById('sourcesList');
+            const resultSection = document.getElementById('resultSection');
+            const breachTimeline = document.getElementById('breachTimeline');
+
+            // Clear previous results
+            breachList.innerHTML = '';
+            // pasteList.innerHTML = '';
+            // sourcesList.innerHTML = '';
+            breachTimeline.innerHTML = '';
+
+            // Filter breaches based on search type
+            let filteredBreaches = [];
+            if (searchType === 'email') {
+                filteredBreaches = breaches.filter(b => b.username.toLowerCase() === query && b.username.includes('@'));
+            } else if (searchType === 'username') {
+                filteredBreaches = breaches.filter(b => b.username.toLowerCase().includes(query));
+            } else if (searchType === 'domain') {
+                filteredBreaches = breaches.filter(b => {
+                    const urlDomain = b.url.toLowerCase().replace(/^(https?:\/\/|android:\/\/.*@)/, '').split('/')[0];
+                    const userDomain = b.username.includes('@') ? b.username.split('@')[1].toLowerCase() : '';
+                    return urlDomain.includes(query) || userDomain === query;
+                });
+            }
+
+            if (filteredBreaches.length > 0) {
+                resultMessage.innerHTML = '<div class="bad-news">Oh no ! Breached !!</div><p>This ' + searchType + ' has been found in multiple data breaches.</p>';
+
+                filteredBreaches.forEach(breach => {
+                    const item = document.createElement('div');
+                    item.classList.add('breach-item');
+                    const title = breach.url.replace(/^(https?:\/\/|android:\/\/.*@)/, '').split('/')[0] || 'Unknown Site';
+                    const description = `Exposed on 2025-09-10. Leak type: Credential Leak (classified via AI: Data Dump). Source: ${breach.url}. Compromised data: Username - ${breach.username}, Password - ${breach.password}.`;
+                    item.innerHTML = `
+                        <div class="breach-title">${title} Breach</div>
+                        <div class="breach-description">${description}</div>
+                    `;
+                    breachList.appendChild(item);
+                });
+
+                // Timeline placeholder (using assumed date)
+                breachTimeline.innerHTML = '<p>Review the details below to see where your data was exposed.</p>';
+            } else {
+                resultMessage.innerHTML = '<div class="good-news">Good news — no breach found!</div><p>This ' + searchType + ' wasn\'t found in any of the data breaches monitored by our system.</p>';
+            }
+
+            // // Display mock pastes if any
+            // mockPastes.forEach(paste => {
+            //     const row = document.createElement('tr');
+            //     row.classList.add('paste-item');
+            //     row.innerHTML = `
+            //         <td>${paste.title}</td>
+            //         <td>${paste.date}</td>
+            //         <td>${paste.emails}</td>
+            //     `;
+            //     pasteList.appendChild(row);
+            // });
+
+
+            // Render chart
+            const ctx = document.getElementById('leaksChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: mockChartData,
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            resultSection.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
